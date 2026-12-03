@@ -1,9 +1,9 @@
 
-using Stas.ImGui.Overplay.Win32;
+using Stas.Overplay.Win32;
 using System.Runtime.InteropServices;
 using System;
 
-namespace Stas.ImGui.Overplay {
+namespace Stas.Overplay {
     public abstract partial class Overlay  {
         public nint OverlayPtr => this.window == null ? default : this.window.Handle;
         const int GWL_EXSTYLE = -20;

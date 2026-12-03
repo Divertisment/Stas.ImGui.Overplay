@@ -1,4 +1,4 @@
-namespace Stas.ImGui.Overplay
+namespace Stas.Overplay
 {
     using Hexa.NET.ImGui;
 

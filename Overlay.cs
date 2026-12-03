@@ -1,8 +1,7 @@
-namespace Stas.ImGui.Overplay;
+namespace Stas.Overplay;
 
-using Stas.ImGui.Overplay.Win32;
+using Stas.Overplay.Win32;
 using Hexa.NET.ImGui;
-using OverlayImg;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -385,6 +384,17 @@ public abstract partial class Overlay : IDisposable {
         else {
             // ИСПРАВЛЕНО: Загружаем картинку через наш новый чистый метод без DecoderOptions
             using var image = Image<Rgba32>.Load(filePath);
+
+            // [R313] НЕ КАРТИНКА (например `MapData/<имя>.sett` — JSON настроек карты,
+            // который лежит в том же поле `Map.fname`): пустое изображение не текстурим
+            // и НЕ кэшируем — иначе создаётся мусорная текстура 0x0 и путь навсегда
+            // остаётся «загруженным».
+            if (image.Width == 0 || image.Height == 0 || image.Data == null || image.Data.Length == 0) {
+                handle = IntPtr.Zero;
+                width = 0;
+                height = 0;
+                return;
+            }
 
             handle = this.renderer.CreateImageTexture(image, srgb ? Format.R8G8B8A8_UNorm_SRgb : Format.R8G8B8A8_UNorm);
 

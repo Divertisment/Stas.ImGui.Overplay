@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 
-namespace OverlayImg;
+namespace Stas.Overplay;
 
 public struct Rgba32 { }
 
@@ -10,10 +10,37 @@ public class Image<TPixel> : IDisposable where TPixel : struct {
     public int Height { get; set; }
     public byte[]? Data { get; set; } = Array.Empty<byte>();
 
+    // [R313] ЭТО НЕ УНИВЕРСАЛЬНЫЙ ЧИТАТЕЛЬ ФАЙЛОВ — ТОЛЬКО КАРТИНКИ.
+    // Раньше сюда мог попасть `MapData/<имя>.sett` (JSON настроек карты): путь к
+    // настройкам и путь к картинке — один и тот же флаг `Map.fname`, и загрузчик
+    // пытался декодировать JSON как PNG (StbImageSharp падал). Теперь не-картинки
+    // дают ПУСТОЕ изображение (0x0, без данных) — вызывающий код текстуру не создаёт.
+    static readonly string[] ImageExt = {
+        ".png", ".jpg", ".jpeg", ".bmp", ".tga", ".gif", ".psd", ".hdr", ".pic", ".pnm", ".webp"
+    };
+    public static bool IsImagePath(string filePath) {
+        if (string.IsNullOrWhiteSpace(filePath))
+            return false;
+        var ext = Path.GetExtension(filePath);
+        foreach (var e in ImageExt) {
+            if (string.Equals(e, ext, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
+    }
+
     public static Image<Rgba32> Load(string filePath) {
-        using var stream = File.OpenRead(filePath);
-        var result = StbImageSharp.ImageResult.FromStream(stream, StbImageSharp.ColorComponents.RedGreenBlueAlpha);
-        return new Image<Rgba32> { Width = result.Width, Height = result.Height, Data = result.Data };
+        if (!IsImagePath(filePath) || !File.Exists(filePath))
+            return new Image<Rgba32> { Width = 0, Height = 0, Data = Array.Empty<byte>() };
+        try {
+            using var stream = File.OpenRead(filePath);
+            var result = StbImageSharp.ImageResult.FromStream(stream, StbImageSharp.ColorComponents.RedGreenBlueAlpha);
+            return new Image<Rgba32> { Width = result.Width, Height = result.Height, Data = result.Data };
+        }
+        catch (Exception) {
+            // битый/недописанный файл (tmp+Move на CIFS) — не роняем отрисовку
+            return new Image<Rgba32> { Width = 0, Height = 0, Data = Array.Empty<byte>() };
+        }
     }
 
     public void Dispose() {

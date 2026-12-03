@@ -2,8 +2,7 @@ using System;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
 using Vortice.Direct3D;
-using OverlayImg;
-namespace Stas.ImGui.Overplay;
+namespace Stas.Overplay;
 
 
 public partial class Overlay {

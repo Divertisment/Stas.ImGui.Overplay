@@ -1,4 +1,4 @@
-namespace Stas.ImGui.Overplay
+namespace Stas.Overplay
 {
     using System;
     using System.Threading;

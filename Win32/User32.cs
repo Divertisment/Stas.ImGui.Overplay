@@ -1,4 +1,4 @@
-namespace Stas.ImGui.Overplay.Win32
+namespace Stas.Overplay.Win32
 {
     using System;
     using System.Drawing;

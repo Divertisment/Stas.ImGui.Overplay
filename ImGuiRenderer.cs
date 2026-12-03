@@ -1,6 +1,5 @@
-namespace Stas.ImGui.Overplay;
+namespace Stas.Overplay;
 
-using OverlayImg;
 using Hexa.NET.ImGui;
 using ImDrawIdx = System.UInt16;
 using Vortice.DXGI;
